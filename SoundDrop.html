@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>SoundDrop · Parallel MP3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff6233'/%3E%3Cpath d='M9 17v6m7-13v20m8-16v12m7-9v6' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--paper:#f7f6ef;--card:#fffefa;--ink:#212124;--secondary:#676761;--line:#e2e1d8;--coral:#f7592c;--teal:#20614b;--round:25px;font-family:"Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,p,fieldset{margin:0}
+button,input,select,a{font:inherit;color:inherit}
+button,a,.click{cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,a:hover{filter:brightness(.94)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e77050;outline-offset:4px}
+[hidden]{display:none!important}
+.icon{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+header{margin:auto;max-width:1160px;padding:31px 48px 19px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{font:800 25px/1.1 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;gap:10px;letter-spacing:-1.25px}
+.logo{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:var(--coral);color:white;transform:rotate(-6deg);box-shadow:inset 0 -2px 0 #bb361b26}
+.logo svg{height:24px;width:25px;stroke-width:2.5}
+nav{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:600}
+nav .icon{width:18px}
+#exit{font-size:14px;color:var(--secondary);padding-left:19px;border-left:1px solid #cfcec7}
+main{width:min(760px,calc(100% - 48px));margin:clamp(24px,5vh,68px) auto 42px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px 30px}
+h1{font-family:"Segoe UI",system-ui,sans-serif;font-size:clamp(54px,6vw,75px);line-height:.99;font-weight:750;letter-spacing:-.063em}
+h1 em{font-weight:inherit;font-style:normal;color:#e9481b}
+.hero p{color:#5e5f5c;margin-top:17px;font-size:17px;line-height:1.5;max-width:350px;letter-spacing:-.1px}
+.tape{width:45%;overflow:visible;flex:none;pointer-events:none}
+.panel{position:relative;padding:0 32px 30px;border:1px solid #deddd3;border-radius:var(--round);background:var(--card);box-shadow:0 14px 36px -22px #4a361c27,0 3px 5px #3e342008}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:25px}
+.tabs button{font-weight:600;letter-spacing:-.15px;color:var(--secondary);height:66px;position:relative}
+.tabs [aria-pressed=true]{color:var(--ink)}
+.tabs [aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--coral)}
+.yt{width:24px;height:20px}
+.inputRow,.fileDrop{border:1px solid #d4d4c9;display:flex;align-items:center;gap:12px;height:67px;border-radius:14px;padding:0 12px 0 19px;background:white}
+.inputRow:focus-within,#fileDrop:focus-visible{border-color:#e65a31;box-shadow:0 0 0 3px #fe641517}
+.inputRow>svg,.fileDrop>svg{color:#797975}
+input[type=text]{font-size:16px;min-width:0;flex:1;padding:10px 0;background:transparent;border:0}
+input[type=text]:focus-visible{outline:0}
+input::placeholder{color:#81817e;opacity:1}
+#paste,#clear,.browse,.ghost{background:#f2f1ea;font-weight:600;padding:10px 14px;border-radius:9px;font-size:14px;min-height:39px;gap:7px}
+#paste .icon,#clear .icon{width:16px;height:16px}
+#clear{min-width:39px;padding:8px}
+.fileDrop{width:100%;border-style:dashed;text-align:left;justify-content:flex-start;padding:8px 12px 8px 18px}
+.fileDrop .browse{margin-left:auto}
+.fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;min-width:0}
+.fname b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:570}
+.fname small{display:block;font-size:13px;color:var(--secondary);margin-top:2px}
+#strip{margin-top:12px;display:flex;align-items:center;gap:9px;color:var(--teal);font-size:14px}
+#strip .icon{width:17px}
+.dragging{border:2px dashed var(--coral);background:#fff3e9}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:24px}
+fieldset{padding:0;min-width:0;border:none}
+legend{font-size:14px;font-weight:600;padding:0;margin-bottom:9px}
+.formats{display:flex;align-items:center;padding:4px;background:#efeee7;border-radius:13px;gap:2px}
+.formats label{flex:1;display:flex;position:relative;cursor:pointer}
+.formats span{display:grid;place-items:center;text-align:center;padding:0 22px;height:43px;width:100%;font-weight:650;font-size:15px;color:#666861;border-radius:10px}
+.formats input{position:absolute;opacity:0;margin:0}
+.formats input:checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 5px #21212118,0 0 0 1px #25252807}
+.formats input:focus-visible+span{outline:2px solid var(--coral)}
+.action{color:#fff;background:#242426;min-height:52px;letter-spacing:-.25px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;font-weight:640;text-decoration:none;gap:11px;padding:0 26px;font-size:16px;transition:transform .18s,background .2s}
+.action:hover{transform:translateY(-1px);background:#3a393a}
+.action .icon{width:22px;height:22px}
+#go{min-width:222px}
+#go .icon{color:#ff926b}
+.helper{font-size:14px;color:var(--secondary);line-height:1.45;margin:11px 0 0}
+.speech{cursor:pointer;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;margin:17px 0 0;line-height:1.4}
+.speech input{accent-color:#dd4617;width:17px;height:17px;margin:0;flex-shrink:0}
+.speech small{font-size:13px;color:var(--secondary);font-weight:400}
+.issue{padding:12px 15px;margin:15px 0 0;border-radius:11px;line-height:1.45;font-size:15px;background:#fff0e8;color:#953416;overflow-wrap:anywhere}
+.under{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin:20px 10px 0;color:var(--secondary);font-size:14px;line-height:1.52}
+.under span{display:flex;align-items:center;gap:6px;flex:none;font-weight:550;color:#535751}
+.under svg{width:17px;height:17px}
+.under p{text-align:right}
+.progress,.ready{padding-top:31px}
+.trackname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:21px;font-weight:680;letter-spacing:-.6px}
+.tags{color:var(--secondary);font-size:14px;margin:7px 0 21px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:15px}
+progress{display:block;width:100%;height:9px;border:none;border-radius:20px;background:#e9e7df;overflow:hidden;accent-color:var(--coral);margin:20px 0}
+progress::-webkit-progress-bar{background:#e9e7df}
+progress::-webkit-progress-value{background:var(--coral);border-radius:10px;transition:width .25s}
+progress::-moz-progress-bar{background:var(--coral)}
+.back{color:#575855;font-weight:600;min-height:44px;font-size:15px}
+#pct{font-variant-numeric:tabular-nums}
+#save{background:#c63e19;color:#fff;min-width:214px}
+audio{display:block;width:100%;margin-bottom:23px;height:54px}
+.cap{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#226244;margin-bottom:12px}
+.cap svg{width:17px}
+#platform{padding:18px;border-radius:14px;margin-top:16px;background:#f6f3e9;line-height:1.5;font-size:15px}
+#platform p{color:#5c5b56;margin:5px 0 14px}
+#platform button{min-height:45px;font-size:15px;padding:0 18px}
+dialog{border:none;background:var(--card);border-radius:24px;padding:28px;width:min(475px,92vw);color:var(--ink);box-shadow:0 18px 100px #2b1d162a}
+dialog::backdrop{background:#1b201e70;backdrop-filter:blur(4px)}
+dialog h2{font-size:25px;letter-spacing:-1px}
+dialog p{line-height:1.5;color:#545451;font-size:16px;margin-top:16px}
+dialog p b{color:var(--ink)}
+dialog a{text-decoration:underline}
+dialog .ghost{min-width:40px;padding:5px}
+#quitText{padding-top:28px}
+@media(max-width:720px){
+header{padding:22px 24px}nav{gap:12px}#exit{padding-left:12px}
+main{margin-top:16px;width:min(570px,calc(100% - 34px))}
+.hero{padding:0 5px 23px;flex-wrap:wrap}
+.hero>div{display:contents}
+h1{font-size:clamp(44px,8.5vw,64px)}
+.hero p{order:3;max-width:none;font-size:16px;margin-top:8px}
+.tape{width:43%}.panel{padding:0 22px 22px}.bottom{align-items:stretch;flex-direction:column;gap:18px}.formats span{padding:0 10px}.tabs button{height:58px;font-size:15px}.tabs{margin-bottom:20px}.bottom{margin-top:19px}.under{display:block;text-align:center;margin-top:16px}.under span{justify-content:center}.under p{text-align:center;margin-top:6px}.ready .line{flex-direction:column-reverse;gap:4px}#save{width:100%}
+}
+@media(max-width:490px){
+header{padding:18px 19px 13px}.brand{font-size:21px;gap:8px}.logo{width:31px;height:31px;border-radius:10px}.logo svg{width:21px}
+.hero{gap:4px}.hero p{line-height:1.4;font-size:15px}
+#help span{display:none}#help{width:32px;height:36px}#help svg{width:21px;height:21px}
+.panel{padding:0 16px 20px;border-radius:20px}.inputRow{padding:0 8px 0 13px;gap:6px;height:59px}.inputRow>.icon{display:none}.fileDrop{padding-left:12px;gap:8px}.fileDrop .icon{display:none}
+.tabs{gap:21px;margin-bottom:16px}.tabs button{height:54px;gap:6px;font-size:14px}
+#paste{padding:0 10px}#paste .icon{display:none}#platform{padding:13px}
+main{margin-bottom:22px}.formats span{height:39px}.action{min-height:50px}
+}
+@media(max-width:365px){.tape{width:38%}h1{font-size:37px}.tabs{gap:13px}nav{gap:6px}#exit{padding-left:8px}.fileDrop{font-size:14px}.fileDrop .browse{padding:8px}.fname b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 9v6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header>
+<div class="brand"><span class="logo"><svg class="icon"><use href="#wave"/></svg></span>SoundDrop</div>
+<nav><button id="help" aria-label="How it works"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.4c-.9.5-1.5.9-1.5 2.2m0 3.1v.1"/></svg><span>How it works</span></button><button id="exit" hidden>Quit app</button></nav>
+</header>
+<main>
+<section class="hero">
+<div><h1>Video in.<br><em>Audio out.</em></h1>
+<p id="subtitle">Turn a YouTube link or a video file into a full-length audio track.</p></div>
+<svg class="tape" viewBox="0 0 350 226" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="orange" x2=".7" y2="1"><stop stop-color="#ff8b43"/><stop offset=".58" stop-color="#ff632c"/><stop offset="1" stop-color="#ed471b"/></linearGradient>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffae7"/><stop offset="1" stop-color="#f6eed6"/></linearGradient>
+ <pattern id="notches" width="4" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v5" stroke="#aa371e" opacity=".55"/></pattern>
+ <filter id="s"><feDropShadow dx="1" dy="9" stdDeviation="6" flood-color="#68391a" flood-opacity=".17"/></filter>
+ <g id="gear">
+ <circle r="22.5" fill="#191b1b" stroke="#161718"/><circle r="19.5" fill="#fff7dc"/><circle r="15" fill="#282827"/>
+ <g fill="#fff7dc"><rect x="-2.3" y="-17" width="4.6" height="34"/><rect x="-2.3" y="-17" width="4.6" height="34" transform="rotate(60)"/><rect x="-2.3" y="-17" width="4.6" height="34" transform="rotate(-60)"/></g>
+ <circle r="10.7" fill="#282827"/><circle r="6" fill="#1b1b1a"/>
+ </g>
+ <g id="screw"><circle r="4" fill="#93371a"/><circle r="3" fill="#ed9666"/><path d="M-1.9 0h3.8M0-1.9V2" stroke="#8e3b20" stroke-width="1.2"/></g>
+</defs>
+<path d="M42 138C8 135 5 161 27 181s64 33 66 11c2-20-53-22-46 2 8 35 99 7 153 20 37 9 78 7 90-18 8-17-6-39-26-33" stroke="#322821" fill="none" stroke-linecap="round" stroke-width="3.4"/>
+<g filter="url(#s)" transform="rotate(9 178 104)">
+ <rect x="59" y="31" width="248" height="158" rx="13" fill="#9b321b"/>
+ <rect x="59" y="27" width="248" height="158" rx="13" fill="url(#orange)" stroke="#dc481a" stroke-width="1.2"/>
+ <path d="M63 66V41q0-10 11-10h218q11 0 11 10" fill="none" stroke="#ffb370" stroke-width="1.4"/>
+ <rect x="67" y="40" width="232" height="99" rx="13" fill="#d9421a" fill-opacity=".58" stroke="#ff9b61" stroke-width="1"/>
+ <rect x="73" y="45" width="220" height="89" rx="9" fill="url(#paper)"/>
+ <rect x="80" y="51" width="17" height="17" rx="3" fill="#242325"/>
+ <path d="m84.8 64 3.8-9 3.8 9m-6.1-3h4.8" fill="none" stroke="#fff3d9" stroke-width="1.8"/>
+ <path d="M104 57h169M104 66h169" stroke="#777469" stroke-width=".8"/>
+ <path d="M73 77h220v42H73z" fill="#252625"/>
+ <path d="M73 80h220v4H73z" fill="#ef5827"/><path d="M73 86h220v4H73z" fill="#ffab3e"/><path d="M73 92h220v4H73z" fill="#ffc967"/>
+ <rect x="97" y="73" width="172" height="50" rx="25" fill="#222424" stroke="#eee5ca" stroke-width="2"/>
+ <rect x="149" y="85" width="68" height="26" rx="5" fill="#a3886d"/>
+ <path d="M152 86h13q6 12 0 24h-13q-2 0-2-4V90q0-4 2-4m52 0h10q2 0 2 3v18q0 3-2 3h-10q-3-12 0-24" fill="#382e27"/>
+ <rect x="170" y="88" width="28" height="20" rx="2.5" fill="#dbbd92"/>
+ <path d="M174 95v6m5-8v10m5-13v16m5-13v10m5-8v6" stroke="#4a372a" stroke-width="1.4"/>
+ <use href="#gear" x="122" y="98"/><use href="#gear" x="244" y="98"/>
+ <path d="M82 127h26m3 0h6m140 0h25" stroke="#777165" stroke-width="1.6"/>
+ <path d="M71 149h32v24H71zm193 0h32v24h-32z" fill="url(#notches)"/>
+ <path d="m109 184 10-35q1-4 6-4h117q5 0 6 4l10 35" fill="#c7471f" stroke="#b23a18"/>
+ <path d="m112 184 10-33q1-3 4-3h114q4 0 5 3l10 33" fill="#fa7136" stroke="#ff9c5f"/>
+ <g fill="#3b2d27" stroke="#ae411f" stroke-width="1.8"><circle cx="133" cy="173" r="5.3"/><circle cx="234" cy="173" r="5.3"/><circle cx="152" cy="164" r="4"/><circle cx="214" cy="164" r="4"/></g>
+ <use href="#screw" x="183" y="153"/><use href="#screw" x="69" y="36"/><use href="#screw" x="297" y="36"/><use href="#screw" x="69" y="176"/><use href="#screw" x="297" y="176"/>
+</g>
+<g stroke="#e8582e" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="m309 37 9-14m3 22 16-7m-14 18 11 1M43 61 26 52m14 22-10 1"/></g>
+</svg>
+
+</section>
+<section class="panel" aria-label="Audio converter" id="panel">
+<div id="form">
+<div class="tabs" role="group" aria-label="Source">
+<button id="linkMode" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.5.1l4-4a4.5 4.5 0 0 0-6.4-6.4L12 5.3m2 5.2a4.5 4.5 0 0 0-6.5-.1l-4 4a4.5 4.5 0 0 0 6.4 6.4l2-2"/></svg>YouTube link</button>
+<button id="fileMode" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM14 2v5h5"/><path d="M9 11v6l5-3Z"/></svg>Video file</button>
+</div>
+<div class="inputRow" id="linkBox">
+<svg class="icon" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.5.1l4-4a4.5 4.5 0 0 0-6.4-6.4L12 5.3m2 5.2a4.5 4.5 0 0 0-6.5-.1l-4 4a4.5 4.5 0 0 0 6.4 6.4l2-2"/></svg>
+<input id="url" type="text" inputmode="url" placeholder="Paste or drop a YouTube link" aria-label="YouTube video link" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="4096">
+<button id="paste"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M7 4H5a1 1 0 0 0-1 1v16h16V5a1 1 0 0 0-1-1h-2"/></svg>Paste</button>
+<button id="clear" hidden aria-label="Clear link"><svg class="icon"><use href="#x"/></svg></button>
+</div>
+<input hidden id="picker" type="file" accept="video/*,audio/*,.mkv,.mov,.m4v,.webm,.avi,.mp4,.ts,.3gp,.flv">
+<button id="fileDrop" class="fileDrop" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M4 16v5h16v-5m-8 0V3m-5 5 5-5 5 5"/></svg><span class="fname"><b id="fn">Drop a video here</b><small id="fs">MP4, MOV, WebM and more</small></span><span class="browse" id="browse">Browse</span></button>
+<div hidden id="strip"><svg class="icon"><use href="#yes"/></svg><span>One video · Full audio from the beginning</span></div>
+<div class="bottom" id="bottom">
+<fieldset id="choice"><legend>Audio format</legend><div class="formats">
+<label><input type="radio" name="type" value="m4a" checked><span>M4A</span></label>
+<label id="mp3Choice"><input type="radio" name="type" value="mp3"><span>MP3</span></label>
+<label><input type="radio" name="type" value="wav"><span>WAV</span></label>
+</div></fieldset>
+<button id="go" class="action"><svg class="icon"><use href="#wave"/></svg><span id="goLabel">Extract MP3</span></button>
+</div>
+<label class="speech" id="speechRow" hidden><input type="checkbox" id="speech"><span>Faster for speech <small>· 96 kbps mono</small></span></label>
+<p id="formatHelp" class="helper">M4A keeps the original AAC audio when available.</p>
+<div id="platform" hidden><b>Enable YouTube links</b><p>Install yt-dlp and Node.js 22+ on PATH, then reopen SoundDrop. To convert a file you already have, choose Video file.</p></div>
+<p class="issue" id="error" role="alert" hidden></p>
+</div>
+<div id="working" class="progress" hidden>
+<p class="trackname" id="titleBusy"></p><p class="tags" id="details"></p>
+<div class="line"><b id="stage" role="status">Preparing audio</b><b id="pct">0%</b></div>
+<progress id="progress" max="100" value="0" aria-label="Audio extraction progress"></progress>
+<button class="ghost" id="cancel">Cancel</button>
+</div>
+<div class="ready" id="ready" hidden>
+<span class="cap" role="status"><svg class="icon"><use href="#yes"/></svg>Audio ready</span>
+<h2 class="trackname" id="titleReady"></h2><p class="tags" id="stats"></p>
+<audio id="audio" controls preload="metadata" aria-label="Audio preview"></audio>
+<div class="line"><button id="again" class="back"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12h16M10 6l-6 6 6 6"/></svg>New conversion</button><a id="save" class="action" download><svg class="icon"><use href="#down"/></svg><span>Download audio</span></a></div>
+</div>
+<div id="quitText" hidden><h2>SoundDrop is closed.</h2><p class="helper">Close this tab. Open the Windows app again to convert more videos.</p></div>
+</section>
+<div class="under"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Processed on your device</span><p>Only convert media you have permission to download and use.</p></div>
+</main>
+<dialog id="guide">
+<div class="line"><h2>How it works</h2><button class="ghost" data-dismiss aria-label="Close help"><svg class="icon"><use href="#x"/></svg></button></div>
+<p id="guideWeb"></p>
+<p><b>Get the whole track.</b> Speech, music and background sounds stay together. A time in the link does not trim the recording. Only the selected video is converted.</p>
+<p><b>Choose a format.</b> M4A is a good choice on iPhone. MP3 works on most players. WAV is larger and useful for editing.</p>
+<p><b>Faster for speech.</b> For lectures and podcasts, this option prefers a smaller stream when available and saves the full mix in mono. Keep it off for stereo music.</p>
+<p><b>Parallel MP3 encoding.</b> On supported PCs, longer tracks are encoded in sections across multiple cores. Overlapping audio keeps the joins smooth. The app can switch back to a single encoder if needed.</p>
+<p><b>Speed up repeat exports.</b> While the Windows app is open, it can reuse a recent download for another format. Quit the app to clear temporary audio.</p>
+<p><b>Save your audio.</b> When the preview is ready, select Download. Save it before closing the app. Conversion time depends on length, connection and format.</p>
+<p><b>Private by design.</b> The local converter keeps your files on your device. Link mode contacts YouTube and its media servers using yt-dlp. No sign-in, live streams or playlists. For your own uploads you can also download the video from YouTube Studio and use Video file.</p>
+</dialog>
+<dialog id="end"><h2>Quit SoundDrop?</h2><p>Temporary audio and any unfinished conversion will be removed. Files you downloaded will stay in your Downloads folder.</p><div class="line" style="margin-top:20px"><button class="ghost" data-dismiss>Go back</button><button class="action" id="confirm">Quit app</button></div></dialog>
+<script>// Local-only, bounded Web Audio fallback. No playback or microphone permission.
+(() => {
+  'use strict';
+  const Decoder = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const available = () => !!(Decoder && window.FileReader && window.Blob && window.URL?.createObjectURL);
+  const MiB = 1024 * 1024;
+  const compact = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || navigator.deviceMemory <= 4;
+  const budget = (compact ? 280 : 760) * MiB;
+  const tooLarge = 'This file needs more memory than the browser converter allows. Open it in the Windows app for a full-length export.';
+  const invalid = 'The browser could not decode an audio track. Check that the file has sound, or open it in the Windows app.';
+  const aborted = () => new DOMException('Conversion cancelled.', 'AbortError');
+  const check = signal => { if (signal?.aborted) throw aborted(); };
+
+  // Estimate the cost before decodeAudioData allocates the full PCM buffer.
+  function durationOf(file, signal) {
+    return new Promise((resolve, reject) => {
+      const tag = document.createElement('video');
+      const url = URL.createObjectURL(file);
+      const cancel = () => finish(true);
+      const timer = setTimeout(() => finish(), 2200);
+      function finish(cancelled) {
+        const seconds = tag.duration;
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', cancel);
+        tag.onloadedmetadata = tag.onerror = null;
+        tag.removeAttribute('src');
+        URL.revokeObjectURL(url);
+        if (cancelled) reject(aborted());
+        else resolve(Number.isFinite(seconds) && seconds > 0 ? seconds : 0);
+      }
+      signal?.addEventListener('abort', cancel, {once:true});
+      tag.preload = 'metadata';
+      tag.muted = tag.playsInline = true;
+      tag.onloadedmetadata = tag.onerror = () => finish();
+      tag.src = url;
+    });
+  }
+
+  function read(file, signal, report) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      const cancel = () => reader.abort();
+      signal?.addEventListener('abort', cancel, {once:true});
+      reader.onloadend = () => signal?.removeEventListener('abort', cancel);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('The file could not be read. Save a local copy and try again.'));
+      reader.onabort = () => reject(aborted());
+      reader.onprogress = e => report(0.05 + 0.18 * e.loaded / file.size, 'Reading file');
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function decode(data, signal) {
+    return new Promise((resolve, reject) => {
+      const cancel = () => reject(aborted());
+      const done = () => signal?.removeEventListener('abort', cancel);
+      const fail = () => { done(); reject(new Error(invalid)); };
+      signal?.addEventListener('abort', cancel, {once:true});
+      try {
+        const ctx = new Decoder(2, 1, 48000);
+        // Use callbacks for older Safari and handle promise rejections as well.
+        ctx.decodeAudioData(data, pcm => { done(); resolve(pcm); }, fail)?.catch(fail);
+      } catch { fail(); }
+    });
+  }
+
+  function wavHeader(channels, rate, bytes) {
+    const extended = channels > 2;
+    const size = extended ? 68 : 44;
+    const header = new DataView(new ArrayBuffer(size));
+    const text = (at, s) => { for (let i=0; i<s.length; i++) header.setUint8(at+i, s.charCodeAt(i)); };
+    const u16 = (at, v) => header.setUint16(at, v, true);
+    const u32 = (at, v) => header.setUint32(at, v, true);
+    text(0,'RIFF'); u32(4,bytes+size-8); text(8,'WAVEfmt '); u32(16,extended ? 40 : 16);
+    u16(20,extended ? 0xfffe : 1); u16(22,channels); u32(24,rate);
+    u32(28,rate*channels*2); u16(32,channels*2); u16(34,16);
+    if (extended) {
+      u16(36,22); u16(38,16); u32(40,0); // Preserve the source order, with no assumed speaker mask.
+      new Uint8Array(header.buffer,44,16).set([1,0,0,0,0,0,16,0,128,0,0,170,0,56,155,113]);
+    }
+    text(size-8,'data'); u32(size-4,bytes);
+    return header.buffer;
+  }
+
+  async function extract(file, {onProgress = () => {}, signal} = {}) {
+    check(signal);
+    if (!available()) throw new Error('Web Audio is unavailable. Try a current browser or the Windows app.');
+    if (!file?.size) throw new Error('Choose a video or audio file that contains sound.');
+    if (file.size > budget / 3) throw new Error(tooLarge);
+    onProgress(0.01,'Checking media');
+    const duration = await durationOf(file, signal);
+    check(signal);
+    // Reserve room for the source, decoder, interleaved output and scratch data.
+    if (file.size*2 + duration*48000*2*8 > budget || (!duration && file.size > budget/12))
+      throw new Error(tooLarge);
+    onProgress(0.05,'Reading file');
+    let data = await read(file, signal, onProgress);
+    check(signal);
+    onProgress(0.24,'Decoding audio');
+    const pcm = await decode(data, signal);
+    data = null;
+    check(signal);
+    const {numberOfChannels:n, length:frames, sampleRate:rate} = pcm;
+    if (!n || !frames || !rate) throw new Error(invalid);
+    if (n*frames*7 + file.size > budget) throw new Error(tooLarge);
+    const tracks = Array.from({length:n}, (_,i) => pcm.getChannelData(i));
+    const parts = [wavHeader(n,rate,n*frames*2)];
+    const littleEndian = new Uint8Array(Uint16Array.of(1).buffer)[0]===1;
+    const step = Math.floor((compact ? 1 : 2)*MiB/(2*n));
+    let lastYield = performance.now();
+    for (let start=0; start<frames; start+=step) {
+      check(signal);
+      const end = Math.min(start + step,frames);
+      const block = new Int16Array((end-start)*n);
+      for (let c=0; c<n; c++) {
+        const track = tracks[c];
+        for (let i=start, j=c; i<end; i++, j+=n) {
+          const sample=track[i];
+          block[j]=sample>=1 ? 32767 : sample<=-1 ? -32768 : Math.round(sample*(sample<0 ? 32768 : 32767));
+        }
+      }
+      if (!littleEndian) for (let i=0; i<block.length; i++)
+        block[i]=(block[i]>>>8 & 255) | (block[i]<<8);
+      parts.push(new Blob([block]));
+      onProgress(0.5 + 0.49*end/frames, 'Encoding WAV');
+      if (end<frames && performance.now()-lastYield>=16) {
+        if (window.scheduler?.yield) await window.scheduler.yield();
+        else await new Promise(resolve => setTimeout(resolve,0));
+        lastYield=performance.now();
+      }
+    }
+    check(signal);
+    const blob = new Blob(parts,{type:'audio/wav'});
+    onProgress(1,'Ready');
+    return {blob, duration:frames/rate, ext:'wav'};
+  }
+
+  // Direct AAC remux for ordinary, non-fragmented MP4/MOV files. No decoder,
+  // audio resampling, or full-file read. Only the first audio track is selected.
+  async function copyM4A(file, {onProgress = () => {}, signal} = {}) {
+    check(signal);
+    const advice = 'Fast M4A needs an MP4 or MOV with an AAC track. Try WAV or use the Windows app.';
+    const ensure = ok => { if (!ok) throw new Error(advice); };
+    const bytes = (...numbers) => Uint8Array.of(...numbers);
+    const str = s => Uint8Array.from(s, c => c.charCodeAt(0));
+    const u32 = n => bytes(n>>>24,n>>>16,n>>>8,n);
+    const sizeOf = parts => parts.reduce((s,b)=>s+b.byteLength,0);
+    const box = (type,...parts) => {
+      const chunks = parts.flat();
+      return [u32(8+sizeOf(chunks)),str(type),...chunks];
+    };
+    const full = type => box(type,u32(0),u32(0));
+    const fourcc = (v,i) => String.fromCharCode(v.getUint8(i),v.getUint8(i+1),v.getUint8(i+2),v.getUint8(i+3));
+    const number = (v,i,wide=false) => {
+      const n = wide ? v.getUint32(i)*4294967296+v.getUint32(i+4) : v.getUint32(i);
+      ensure(Number.isSafeInteger(n));
+      return n;
+    };
+    const header = (v,i,end) => {
+      ensure(i+8<=end);
+      const len = v.getUint32(i), type=fourcc(v,i+4), start=i+(len===1?16:8);
+      ensure(start<=end && start<=v.byteLength);
+      const stop = len ? i+(len===1?number(v,i+8,true):len) : end;
+      ensure(stop<=end && start<=stop);
+      return {type,start,stop};
+    };
+    const readAt = async (i,end) => {
+      check(signal);
+      const buffer=await file.slice(i,end).arrayBuffer();
+      check(signal);
+      ensure(buffer.byteLength===end-i);
+      return new DataView(buffer);
+    };
+    ensure(file?.size>=16 && typeof file.arrayBuffer==='function');
+    onProgress(.01,'Finding the AAC track');
+    const media=[];
+    let movie;
+    for(let i=0,boxes=0;i<file.size;){
+      ensure(++boxes<=256 && i+8<=file.size);
+      const {type,start,stop}=header(await readAt(i,Math.min(i+16,file.size)),0,file.size-i);
+      ensure(type!=='moof');
+      if(type==='moov'){
+        ensure(!movie && stop-start<=(compact?32:64)*MiB);
+        movie=await readAt(i+start,i+stop);
+      }
+      if(type==='mdat')media.push([i+start,i+stop]);
+      i+=stop;
+    }
+    ensure(movie && media.length);
+    check(signal);
+    const v=movie, view=(i,end)=>new Uint8Array(v.buffer,i,end-i);
+    const num=(i,wide=false)=>number(v,i,wide);
+    const children = ({start,stop},skip=0) => {
+      const boxes=[];
+      for(let i=start+skip;i<stop;){
+        ensure(boxes.length<1024);
+        const b=header(v,i,stop);
+        boxes.push(b);
+        i=b.stop;
+      }
+      return boxes;
+    };
+    function get(boxes,type,min=0){
+      const matches=boxes.filter(b=>b.type===type);
+      ensure(matches.length===1 && matches[0].start+min<=matches[0].stop);
+      return matches[0];
+    }
+    const raw=b=>box(b.type,view(b.start,b.stop));
+    const has=(boxes,type)=>boxes.some(b=>b.type===type);
+    const top=children({start:0,stop:v.byteLength});
+    ensure(!has(top,'mvex'));
+    let track,mdia;
+    for(const tr of top.filter(b=>b.type==='trak')){
+      track=children(tr);
+      const streams=children(get(track,'mdia'));
+      if(fourcc(v,get(streams,'hdlr',12).start+8)==='soun'){mdia=streams;break}
+    }
+    if(!mdia) throw new Error('No sound track was found. Choose a video with audio.');
+    const minf=children(get(mdia,'minf'));
+    const ref=get(children(get(minf,'dinf')),'dref',8);
+    ensure(num(ref.start+4)===1 && num(get(children(ref,8),'url ',4).start)===1);
+    const tab=children(get(minf,'stbl'));
+    ensure(!['senc','saio','saiz','ctts','stz2'].some(name=>has(tab,name)));
+    const sd=get(tab,'stsd',8), entry=get(children(sd,8),'mp4a',28);
+    ensure(num(sd.start+4)===1 && v.getUint16(entry.start+6)===1);
+    const qtVersion=v.getUint16(entry.start+8);
+    ensure(qtVersion<=1);
+    let props=children(entry,qtVersion?44:28);
+    if(has(props,'wave'))props=children(get(props,'wave'));
+    const es=get(props,'esds',12);
+    ensure(es.stop-es.start<=65536);
+    let ptr=es.start+4;
+    function descriptor(tag,limit){
+      ensure(ptr<limit && v.getUint8(ptr++)===tag);
+      let len=0,c;
+      do {
+        ensure(ptr<limit && len<65536);
+        c=v.getUint8(ptr++);
+        len=128*len+(c&127);
+      }while(c&128);
+      ensure(ptr+len<=limit);
+      return ptr+len;
+    }
+    const esEnd=descriptor(3,es.stop);
+    ptr+=2;
+    ensure(ptr<esEnd && (v.getUint8(ptr++)&224)===0);
+    const configEnd=descriptor(4,esEnd);
+    ensure(ptr+13<configEnd);
+    ensure([64,102,103,104].includes(v.getUint8(ptr)) && v.getUint8(ptr+1)>>>2===5);
+    ptr+=13;
+    ensure(descriptor(5,configEnd)-ptr>=2);
+    ensure([1,2,3,4,5,17,23,29,31].includes(v.getUint8(ptr)>>>3));
+    // Convert QuickTime v1 sample entries to an ISO audio sample entry.
+    const base=view(entry.start,entry.start+28).slice();
+    base.fill(0,8,16);base.fill(0,20,24);
+    const stsd=box('stsd',u32(0),u32(1),box('mp4a',base,raw(es)));
+
+    const mv=get(top,'mvhd',100), tk=get(track,'tkhd',84), md=get(mdia,'mdhd',24);
+    const isWide=(b,min)=>{
+      ensure(v.getUint8(b.start)<=1);
+      if(!v.getUint8(b.start))return false;
+      ensure(b.stop-b.start>=min+12);
+      return true;
+    };
+    const mv1=isWide(mv,100),tk1=isWide(tk,84),md1=isWide(md,24);
+    const scale=num(mv.start+(mv1?20:12)),ticks=num(tk.start+(tk1?28:20),tk1);
+    const mediaScale=num(md.start+(md1?20:12)),mediaTime=num(md.start+(md1?24:16),md1);
+    const duration=ticks/scale;
+    ensure(scale && ticks && mediaScale && mediaTime && duration<=86400*3 && (mv1||ticks<0xffffffff));
+    const mvhd=view(mv.start,mv.stop).slice(),tkhd=view(tk.start,tk.stop).slice();
+    tkhd.set([0,0,3],1);
+    tkhd.set([0,0],tk1?46:34);
+    if(mv1)mvhd.set(u32(Math.floor(ticks/4294967296)),24);
+    mvhd.set(u32(ticks),mv1?28:16);
+    const edits=[];
+    if(has(track,'edts')){
+      const elst=get(children(get(track,'edts')),'elst',8);
+      const n=num(elst.start+4),version=v.getUint8(elst.start);
+      ensure(n>0 && n<=16 && version<=1 && elst.stop-elst.start===8+n*(version?20:12));
+      edits.push(...box('edts',raw(elst)));
+    }
+    const table=(name,width)=>{
+      const b=get(tab,name,8);
+      const count=num(b.start+4);
+      ensure(count && count<=5000000 && b.stop===b.start+8+count*width);
+      return {...b,count,at:b.start+8};
+    };
+    const sz=get(tab,'stsz',12),fixed=num(sz.start+4),samples=num(sz.start+8);
+    ensure(samples>0 && samples<=5000000 && sz.stop===sz.start+12+(fixed?0:4*samples));
+    const times=table('stts',8);
+    let count=0,clock=0;
+    for(let i=times.at;i<times.stop;i+=8){
+      const n=num(i);
+      count+=n;clock+=n*num(i+4);
+    }
+    ensure(count===samples && Math.abs(clock-mediaTime)<mediaScale*.1+1);
+    const map=table('stsc',12),big=has(tab,'co64');
+    const offsets=big?table('co64',8):table('stco',4);
+    ensure(offsets.count<=samples && map.count<=offsets.count && num(map.at)===1);
+    const rewritten=new DataView(new ArrayBuffer(4*offsets.count));
+    let k=map.at,sample=0,total=0,last=0,region=0;
+    const starts=[],ends=[];
+    for(let i=0;i<offsets.count;i++){
+      if(k+12<map.stop && num(k+12)===i+1)k+=12;
+      const n=num(k+4),start=num(offsets.at+i*(big?8:4),big);
+      ensure(n>0 && sample+n<=samples && num(k+8)===1 && start>=last);
+      let size=n*fixed;
+      if(!fixed)for(let j=0;j<n;j++){
+        const len=num(sz.start+12+4*(sample+j));
+        ensure(len>0);size+=len;
+      }
+      sample+=n;
+      while(region<media.length && media[region][1]<=start)region++;
+      ensure(region<media.length && start>=media[region][0] && start+size<=media[region][1]);
+      rewritten.setUint32(i*4,total);
+      total+=size;
+      ensure(total<=0xffffffff-8);
+      if(start===last)ends[ends.length-1]=start+size;
+      else {starts.push(start);ends.push(start+size)}
+      last=start+size;
+    }
+    ensure(sample===samples && k+12===map.stop);
+    const ftyp=box('ftyp',str('M4A '),u32(0),str('M4A isomiso2mp41'));
+    const stco=box('stco',u32(0),u32(offsets.count),rewritten);
+    const groups=tab.filter(b=>['sgpd','sbgp'].includes(b.type) && b.stop-b.start>=8 && ['roll','prol'].includes(fourcc(v,b.start+4))).flatMap(raw);
+    const stbl=box('stbl',stsd,raw(times),raw(map),raw(sz),stco,groups);
+    const dinf=box('dinf',box('dref',u32(0),u32(1),box('url ',u32(1))));
+    const hdlr=box('hdlr',u32(0),u32(0),str('soun'),new Uint8Array(13));
+    const audio=box('mdia',raw(md),hdlr,box('minf',full('smhd'),dinf,stbl));
+    const moov=box('moov',box('mvhd',mvhd),box('trak',box('tkhd',tkhd),edits,audio));
+    const parts=[...ftyp,...moov,u32(8+total),str('mdat')];
+    const offset=sizeOf(parts);
+    ensure(offset+total<=0xffffffff);
+    for(let i=0;i<rewritten.byteLength;i+=4)rewritten.setUint32(i,offset+rewritten.getUint32(i));
+    check(signal);
+    onProgress(.12,'Copying original AAC');
+    // Keep large contiguous ranges as file-backed slices. For interleaved
+    // recordings gather neighboring packets in bounded windows to avoid
+    // tens of thousands of individual disk reads during preview or saving.
+    const windowBytes=(compact?4:12)*MiB;
+    for(let i=0;i<starts.length;){
+      const start=starts[i];
+      let j=i+1,size=ends[i]-start;
+      while(j<starts.length && ends[j]-start<=windowBytes && starts[j]-ends[j-1]<MiB){
+        size+=ends[j]-starts[j];j++;
+      }
+      if(j-i<4){
+        for(;i<j;i++)parts.push(file.slice(starts[i],ends[i]));
+      }else{
+        const data=await readAt(start,ends[j-1]);
+        const packed=new Uint8Array(size);
+        for(let p=0;i<j;i++){
+          const n=ends[i]-starts[i];
+          packed.set(new Uint8Array(data.buffer,starts[i]-start,n),p);
+          p+=n;
+        }
+        parts.push(new Blob([packed]));
+      }
+      onProgress(.12+.87*i/starts.length,'Copying original AAC');
+      check(signal);
+    }
+    const blob=new Blob(parts,{type:'audio/mp4'});
+    ensure(blob.size===offset+total);
+    onProgress(1,'Ready');
+    return {blob,duration,ext:'m4a'};
+  }
+  window.OfflineAudio = Object.freeze({available, extract, copyM4A});
+})();
+</script>
+<script>(()=>{
+'use strict';
+const desktop=true, linkReady='__LINK_READY__'==='yes', $=id=>document.getElementById(id);
+const form=$('form'), field=$('url'), picker=$('picker'), audio=$('audio');
+let mode=linkReady?'link':'file',file=null,closed=false,current=null,resultURL=null,ticker,sessionItem='';
+const format=()=>document.querySelector('input[name="type"]:checked').value;
+const preferred={link:'mp3',file:'mp3'};
+const elapsed=job=>{const ms=performance.now()-job.started;return ms<100?Math.max(1,Math.round(ms))+' ms':(ms/1000).toFixed(1)+' s'};
+const display=(id,on)=>$(id).hidden=!on;
+const readable=(n)=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function clock(n){
+  const secs=Math.round(n),h=Math.floor(secs/3600),pad=i=>String(i).padStart(2,'0');
+  return (h?h+':':'')+pad(Math.floor(secs/60)%60)+':'+pad(secs%60)
+}
+function parseID(val){
+  try{
+    let v=val.trim();
+    if(!v||/[\s\\]/.test(v))return '';
+    const u=new URL(v.includes('://')?v:'https://'+v);
+    if(!['http:','https:'].includes(u.protocol)||u.port||u.username||u.password)return '';
+    const path=u.pathname.split('/').filter(Boolean);
+    let id='';
+    if(['youtu.be','www.youtu.be'].includes(u.hostname)&&path.length===1)id=path[0];
+    if(['youtube.com','m.youtube.com','music.youtube.com','www.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(u.hostname)){
+      if(path.length===1&&path[0]==='watch')id=u.searchParams.get('v')||'';
+      if(path.length===2&&['embed','shorts','live','v'].includes(path[0]))id=path[1];
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id)?id:''
+  }catch{return ''}
+}
+function showSource(which){
+  if(current||closed)return;
+  mode=which;display('error',false);
+  const link=mode==='link';
+  $('linkMode').setAttribute('aria-pressed',String(link));$('fileMode').setAttribute('aria-pressed',String(!link));
+  display('linkBox',link);display('fileDrop',!link);
+  display('mp3Choice',desktop);
+  document.querySelector('input[name=type][value='+preferred[mode]+']').checked=true;
+  display('platform',link&&!linkReady);display('bottom',linkReady||!link);
+  display('formatHelp',linkReady||!link);
+  controls();helpText()
+}
+function controls(){
+  display('paste',!field.value);display('clear',!!field.value);
+  display('strip',mode==='link'&&!!parseID(field.value));
+  $('fn').textContent=file?file.name:'Drop a video here';
+  $('fs').textContent=file?readable(file.size):'MP4, MOV, WebM and more';
+  $('browse').textContent=file?'Change':'Browse';
+  display('error',false)
+}
+const speechMode=()=>linkReady&&mode==='link'&&format()==='mp3'&&$('speech').checked;
+$('speech').onchange=helpText;
+function helpText(){
+  display('speechRow',linkReady&&mode==='link'&&format()==='mp3');
+  $('formatHelp').textContent=desktop?({
+    m4a:'M4A keeps the original AAC audio when available.',
+    mp3:speechMode()?'Uses a smaller stream when available. The full soundtrack stays in the mix.':mode==='link'?'192 kbps stereo. Longer tracks use multiple CPU cores.':'192 kbps stereo. Longer tracks use multiple CPU cores.',
+    wav:'WAV is uncompressed. Allow about 11 MB per minute.'
+  })[format()]:(format()==='m4a'?'Copy AAC audio directly from compatible MP4 and MOV files.':'WAV export runs in this browser. For large files, use the Windows app.');
+  $('goLabel').textContent='Extract '+format().toUpperCase()
+}
+function issue(msg){$('error').textContent=msg;display('error',true)}
+function receive(f){
+  if(!f)return;
+  if(f.size===0){issue('This file is empty. Choose another file.');return}
+  file=f;showSource('file')
+}
+$('fileMode').onclick=()=>showSource('file');$('linkMode').onclick=()=>{showSource('link');field.focus()};
+$('fileDrop').onclick=()=>picker.click();
+picker.onchange=()=>{receive(picker.files[0]);picker.value=''};
+field.oninput=controls;
+field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();start()}};
+$('clear').onclick=()=>{field.value='';controls();field.focus()};
+$('paste').onclick=async()=>{
+  try{
+    const value=await navigator.clipboard.readText();
+    if(!value)throw Error();
+    field.value=value.trim();controls();field.focus()
+  }catch{field.focus();issue('Paste the link directly here with Ctrl+V, or touch and hold the field and choose Paste.')}
+};
+for(const radio of document.querySelectorAll('[name=type]'))radio.onchange=()=>{preferred[mode]=format();helpText()};
+const panel=$('panel');
+document.addEventListener('dragover',e=>{e.preventDefault();if(!form.hidden&&e.dataTransfer){panel.classList.add('dragging');e.dataTransfer.dropEffect='copy'}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)panel.classList.remove('dragging')});
+document.addEventListener('drop',e=>{
+  e.preventDefault();panel.classList.remove('dragging');
+  if(form.hidden)return;
+  const d=e.dataTransfer;
+  if(d.files.length>1)return issue('Choose one video at a time.');
+  if(d.files.length)return receive(d.files[0]);
+  const raw=(d.getData('text/uri-list')||d.getData('text/plain')).split(/\r?\n/).find(x=>x&&!x.startsWith('#'));
+  if(raw){field.value=raw.trim();showSource('link');if(!parseID(field.value))issue('Drop a link to one YouTube video.')}
+});
+function page(id){['form','working','ready','quitText'].forEach(x=>display(x,x===id))}
+function progress(f,stage){
+  const value=Math.min(100,Math.max(0,Math.round(f*100)));
+  $('pct').textContent=value+'%';$('stage').textContent=stage;$('progress').value=value
+}
+async function req(action,opts={}){
+  const res=await fetch('./'+action,opts);
+  const j=await res.json();
+  if(!res.ok)throw new Error(j.error||'Request failed. Please retry.');
+  return j
+}
+const post=(action,body='',opts={})=>req(action,{method:'POST',body,headers:{'X-SoundDrop':'1',...opts}});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function upload(job){
+  return new Promise((resolve,reject)=>{
+    const x=job.xhr=new XMLHttpRequest();
+    x.open('POST','./file');x.setRequestHeader('X-SoundDrop','1');
+    x.setRequestHeader('X-Format',format());x.setRequestHeader('X-Filename',encodeURIComponent(file.name));
+    x.upload.onprogress=e=>{if(e.lengthComputable&&current===job)progress(.22*e.loaded/e.total,'Reading local file')};
+    x.onerror=()=>reject(new Error('The local app disconnected. Reopen SoundDrop and try again.'));
+    x.onabort=()=>reject(new DOMException('Cancelled','AbortError'));
+    x.onload=()=>{
+      job.xhr=null;
+      try{
+        const value=JSON.parse(x.responseText);
+        if(value.error)reject(new Error(value.error));else resolve(value)
+      }catch{reject(new Error('Could not read this file. Try again.'))}
+    };
+    x.send(file)
+  })
+}
+async function start(){
+  if(current||closed)return;
+  if(mode==='link'&&!linkReady)return;
+  if(mode==='link'&&!parseID(field.value)){field.focus();issue('Paste a link to a single YouTube video, Short or finished stream.');return}
+  if(mode==='file'&&!file){picker.click();return}
+  if(!desktop&&format()==='wav'&&!OfflineAudio.available())return issue('Web Audio is unavailable here. Open this page in a modern browser.');
+  const job=current={control:new AbortController(),started:performance.now()};
+  const fmt=format();
+  $('titleBusy').textContent=mode==='file'?file.name:'YouTube video';
+  $('details').textContent='Full soundtrack · '+fmt.toUpperCase();
+  display('error',false);
+  progress(0,'Preparing audio');page('working');
+  try{
+    const opts={signal:job.control.signal,onProgress:(p,s)=>{if(current===job)progress(p,s)}};
+    if(mode==='file' && (!desktop || fmt==='m4a')){
+      try{
+        const result=await (fmt==='m4a'?OfflineAudio.copyM4A:OfflineAudio.extract)(file,opts);
+        if(current!==job)return;
+        resultURL=URL.createObjectURL(result.blob);
+        finish({title:file.name.replace(/\.[^.]+$/,'')||'SoundDrop',size:result.blob.size,duration:result.duration,format:result.ext},resultURL,resultURL);
+        return
+      }catch(e){
+        if(current!==job)return;
+        if(!desktop)throw e;
+        progress(0,'Opening with FFmpeg')
+      }
+    }
+    if(desktop){
+      const data=mode==='file'?await upload(job):await post('link','https://www.youtube.com/watch?v='+parseID(field.value),{'X-Format':fmt,'X-Profile':speechMode()?'speech':'standard'});
+      job.id=data.id;job.cached=data.cached;
+      if(current!==job){if(!data.cached)post('cancel/'+job.id).catch(()=>{});return}
+      while(current===job){
+        const info=await req('status/'+job.id,{signal:job.control.signal});
+        if(current!==job)return;
+        if(info.state==='failed'||info.state==='cancelled')throw new Error(info.stage);
+        if(info.state==='done'){
+          finish(info,'./play/'+job.id,'./save/'+job.id);
+          return
+        }
+        $('titleBusy').textContent=info.title;
+        $('details').textContent=fmt.toUpperCase()+(info.duration?' · '+clock(info.duration):'')+(info.speed?' · '+readable(info.speed)+'/s':'')+' · '+elapsed(job)+' elapsed';
+        progress(info.progress,info.stage);
+        await wait(info.progress<.08?200:120)
+      }
+    }
+  }catch(e){
+    if(current!==job)return;
+    current=null;page('form');issue(e.message==='Failed to fetch'?'The Windows app closed. Open SoundDrop again.':e.message||'Conversion interrupted.')
+  }
+}
+function stop(){
+  const job=current;
+  current=null;
+  if(!job)return;
+  job.control.abort();job.xhr?.abort();
+  if(job.id)post('cancel/'+job.id).catch(()=>{});
+  page('form')
+}
+function finish(info,preview,source){
+  const timing=current.cached?'From this session':'Ready in '+elapsed(current);
+  current=null;
+  sessionItem=info.id||'';
+  const name=info.title+(speechMode()?' (mono)':'')+'.'+info.format;
+  $('titleReady').textContent=name;$('titleReady').title=name;
+  $('stats').textContent=clock(info.duration)+'  ·  '+info.format.toUpperCase()+'  ·  '+readable(info.size)+'  ·  '+timing;
+  $('save').href=source;$('save').download=name;
+  $('save').querySelector('span').textContent='Download '+info.format.toUpperCase();
+  audio.src=preview;page('ready')
+}
+function reset(){
+  audio.pause();audio.removeAttribute('src');audio.load();
+  if(resultURL){URL.revokeObjectURL(resultURL);resultURL=null}
+  sessionItem='';$('save').removeAttribute('href');
+  file=null;field.value='';page('form');showSource(mode)
+}
+$('again').onclick=reset;$('go').onclick=start;$('cancel').onclick=stop;
+$('help').onclick=()=>$('guide').showModal();
+$('guideWeb').textContent='Choose Video file for a local file or YouTube link for a public recording. Pick a format and click Extract.';
+document.querySelectorAll('[data-dismiss]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+$('exit').onclick=()=>$('end').showModal();
+$('confirm').onclick=async()=>{
+  $('end').close();closed=true;clearInterval(ticker);stop();reset();page('quitText');
+  display('exit',false);await post('quit').catch(()=>{})
+};
+if(location.protocol==='file:'){
+  $('form').textContent='Open SoundDrop.pyzw or double-click SoundDrop.pyw in the extracted source folder to start this app.';
+  return
+}
+display('exit',true);
+ticker=setInterval(()=>{if(!closed)(sessionItem?req('status/'+sessionItem):post('ping')).catch(()=>{})},30000)
+showSource(mode)
+})();
+</script>
+</body>
+</html>
